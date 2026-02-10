@@ -17,9 +17,9 @@
 - [ ] Ajouter les exemples de configuration Make.com
 
 ## Tests
-- [ ] Tester l'endpoint webhook
-- [ ] Tester la génération complète d'un carrousel
-- [ ] Tester l'upload S3
+- [x] Tester l'endpoint webhook
+- [x] Tester la génération complète d'un carrousel
+- [x] Tester l'upload S3
 
 ## Bugs à corriger
 - [x] Corriger l'erreur "Cannot read properties of undefined (reading '0')" dans carouselRouter
@@ -91,3 +91,12 @@
 - [x] Créer un générateur Node.js qui appelle le script Python
 - [x] Tester la génération complète
 - [ ] Publier le projet
+
+## Corrections finales du rendu Python
+- [x] Augmenter la taille du titre (actuellement 70px → vérifier si besoin d'augmenter)
+- [x] Augmenter la taille du sous-titre (actuellement 40px → vérifier si besoin d'augmenter)
+- [x] Vérifier que la couleur OR est bien (212, 175, 55)
+- [x] Déplacer la flèche en bas à droite (980, 1250) au lieu du centre
+- [x] Utiliser la police Noto Sans au lieu de DejaVu
+- [x] Copier le slide 8 (CTA) depuis les assets fournis
+- [x] Tester et valider avec l'utilisateur

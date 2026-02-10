@@ -1,150 +1,116 @@
+#!/usr/bin/env python3
 """
 Script de génération de carrousels Instagram
-Adapté pour l'environnement serveur Manus
+Copie EXACTE du script original de l'utilisateur
 """
 import sys
 import json
+import os
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
-import textwrap
 
-# Configuration
+# CONFIGURATION
 IMAGE_WIDTH = 1080
 IMAGE_HEIGHT = 1350
-BACKGROUND_COLOR = (20, 20, 30)  # Couleur de fond sombre
-TEXT_COLOR = (255, 255, 255)  # Blanc
-GOLD_COLOR = (212, 175, 55)  # Or #D4AF37
-GRAY_COLOR = (200, 200, 200)  # Gris clair pour sous-titres
-FOOTER_COLOR = (160, 160, 160)  # Gris pour footer
-NUMBER_COLOR = (150, 150, 150)  # Gris pour numérotation
 
-def wrap_text(text, font, max_width):
-    """Découpe le texte en lignes pour qu'il tienne dans la largeur max"""
-    words = text.split(' ')
+# POLICES (utiliser Noto Sans comme dans le script original)
+try:
+    FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
+    FONT_REGULAR = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
+except:
+    # Fallback sur DejaVu si Noto n'est pas disponible
+    FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+
+# COULEURS
+WHITE = (255, 255, 255)
+GOLD = (212, 175, 55)  # #D4AF37
+GRAY = (200, 200, 200)
+FOOTER_GRAY = (160, 160, 160)
+NUMBER_GRAY = (150, 150, 150)
+BACKGROUND_COLOR = (10, 20, 30)  # Bleu foncé
+
+def draw_centered_text(draw, text, y_start, font, color, highlights=None, highlight_color=None, max_width=900):
+    """
+    Dessine du texte centré avec possibilité de surligner certains mots
+    COPIE EXACTE de la fonction du script original
+    """
+    words = text.split()
     lines = []
     current_line = []
     
     for word in words:
         test_line = ' '.join(current_line + [word])
-        bbox = font.getbbox(test_line)
-        width = bbox[2] - bbox[0]
-        
-        if width <= max_width:
+        if draw.textlength(test_line, font=font) <= max_width:
             current_line.append(word)
         else:
-            if current_line:
-                lines.append(' '.join(current_line))
+            lines.append(current_line)
             current_line = [word]
+    lines.append(current_line)
     
-    if current_line:
-        lines.append(' '.join(current_line))
+    y = y_start
+    for line in lines:
+        line_str = ' '.join(line)
+        x = (IMAGE_WIDTH - draw.textlength(line_str, font=font)) / 2
+        curr_x = x
+        
+        for word in line:
+            clean_word = word.strip('.,!?:\"').upper()
+            is_high = highlights and any(h.upper() in clean_word for h in highlights)
+            draw.text((curr_x, y), word + " ", font=font, fill=highlight_color if is_high else color)
+            curr_x += draw.textlength(word + " ", font=font)
+        
+        y += font.size * 1.3
     
-    return lines
-
-def highlight_keywords(draw, text, x, y, font, keywords, max_width):
-    """Dessine le texte avec les mots-clés en OR"""
-    words = text.split(' ')
-    current_x = x
-    current_y = y
-    space_width = font.getbbox(' ')[2]
-    
-    for word in words:
-        # Vérifier si le mot (sans ponctuation) est un mot-clé
-        clean_word = word.strip('.,!?:;')
-        is_keyword = clean_word.upper() in [k.upper() for k in keywords]
-        
-        # Choisir la couleur
-        color = GOLD_COLOR if is_keyword else TEXT_COLOR
-        
-        # Calculer la largeur du mot
-        word_bbox = font.getbbox(word)
-        word_width = word_bbox[2] - word_bbox[0]
-        
-        # Retour à la ligne si nécessaire
-        if current_x + word_width > x + max_width:
-            current_x = x
-            current_y += font.getbbox('A')[3] + 10
-        
-        # Dessiner le mot
-        draw.text((current_x, current_y), word, font=font, fill=color)
-        current_x += word_width + space_width
-    
-    return current_y + font.getbbox('A')[3]
+    return y
 
 def create_slide(slide_number, title, subtitle, keywords, branding, background_path=None):
-    """Crée une slide du carrousel"""
-    # Créer l'image
-    if background_path and Path(background_path).exists():
-        img = Image.open(background_path).resize((IMAGE_WIDTH, IMAGE_HEIGHT))
-        # Assombrir l'image pour améliorer la lisibilité
-        overlay = Image.new('RGBA', img.size, (0, 0, 0, 100))
-        img = Image.alpha_composite(img.convert('RGBA'), overlay).convert('RGB')
+    """
+    Crée une slide du carrousel
+    COPIE EXACTE de la logique du script original
+    """
+    # Créer l'image de fond
+    if background_path and os.path.exists(background_path):
+        base_img = Image.open(background_path).convert("RGB")
+        img = base_img.resize((IMAGE_WIDTH, IMAGE_HEIGHT), Image.Resampling.LANCZOS)
     else:
-        img = Image.new('RGB', (IMAGE_WIDTH, IMAGE_HEIGHT), BACKGROUND_COLOR)
+        img = Image.new("RGB", (IMAGE_WIDTH, IMAGE_HEIGHT), BACKGROUND_COLOR)
     
     draw = ImageDraw.Draw(img)
     
-    # Charger les polices (utiliser des polices système disponibles)
+    # Charger les polices
     try:
-        title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 70 if slide_number < 8 else 60)
-        subtitle_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 40)
-        footer_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 28)
-        number_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24)
+        font_num = ImageFont.truetype(FONT_REGULAR, 35)
+        font_title = ImageFont.truetype(FONT_BOLD, 70 if slide_number < 8 else 60)
+        font_sub = ImageFont.truetype(FONT_REGULAR, 40)
+        font_footer = ImageFont.truetype(FONT_REGULAR, 28)
+        font_arrow = ImageFont.truetype(FONT_BOLD, 45)
     except:
-        # Fallback sur police par défaut
-        title_font = ImageFont.load_default()
-        subtitle_font = ImageFont.load_default()
-        footer_font = ImageFont.load_default()
-        number_font = ImageFont.load_default()
+        print(f"Warning: Could not load fonts, using default", file=sys.stderr)
+        font_num = ImageFont.load_default()
+        font_title = ImageFont.load_default()
+        font_sub = ImageFont.load_default()
+        font_footer = ImageFont.load_default()
+        font_arrow = ImageFont.load_default()
     
-    # Numérotation en haut à droite
-    number_text = f"{slide_number}/8"
-    draw.text((IMAGE_WIDTH - 100, 40), number_text, font=number_font, fill=NUMBER_COLOR)
+    # Numérotation en haut à droite (comme dans le script original)
+    draw.text((950, 60), f"{slide_number}/8", font=font_num, fill=NUMBER_GRAY)
     
-    # Titre centré avec mots-clés en OR
-    max_width = IMAGE_WIDTH - 100
-    title_y = IMAGE_HEIGHT // 2 - 150
+    # Titre centré avec mots-clés en OR (position Y=500 comme dans le script original)
+    next_y = draw_centered_text(draw, title, 500, font_title, WHITE, keywords, GOLD, max_width=900)
     
-    # Découper le titre en lignes
-    title_lines = wrap_text(title, title_font, max_width)
-    
-    # Calculer la hauteur totale du titre
-    total_title_height = len(title_lines) * (title_font.getbbox('A')[3] + 15)
-    title_y = IMAGE_HEIGHT // 2 - total_title_height // 2 - 100
-    
-    # Dessiner chaque ligne du titre
-    for line in title_lines:
-        # Centrer la ligne
-        line_bbox = title_font.getbbox(line)
-        line_width = line_bbox[2] - line_bbox[0]
-        line_x = (IMAGE_WIDTH - line_width) // 2
-        
-        # Dessiner avec highlight des keywords
-        highlight_keywords(draw, line, line_x, title_y, title_font, keywords, max_width)
-        title_y += title_font.getbbox('A')[3] + 15
-    
-    # Sous-titre
+    # Sous-titre (si présent)
     if subtitle:
-        subtitle_lines = wrap_text(subtitle, subtitle_font, max_width)
-        subtitle_y = title_y + 50
-        
-        for line in subtitle_lines:
-            line_bbox = subtitle_font.getbbox(line)
-            line_width = line_bbox[2] - line_bbox[0]
-            line_x = (IMAGE_WIDTH - line_width) // 2
-            draw.text((line_x, subtitle_y), line, font=subtitle_font, fill=GRAY_COLOR)
-            subtitle_y += subtitle_font.getbbox('A')[3] + 10
+        draw_centered_text(draw, subtitle, next_y + 60, font_sub, GRAY, max_width=850)
     
     # Branding en bas au centre
-    branding_bbox = footer_font.getbbox(branding)
-    branding_width = branding_bbox[2] - branding_bbox[0]
-    branding_x = (IMAGE_WIDTH - branding_width) // 2
-    draw.text((branding_x, IMAGE_HEIGHT - 80), branding, font=footer_font, fill=FOOTER_COLOR)
+    footer_text = branding
+    footer_w = draw.textlength(footer_text, font=font_footer)
+    draw.text(((IMAGE_WIDTH - footer_w) / 2, 1260), footer_text, font=font_footer, fill=FOOTER_GRAY)
     
-    # Flèche dorée → (sauf pour slide 8)
+    # Flèche dorée → en bas à droite (sauf pour slide 8)
     if slide_number < 8:
-        arrow_y = IMAGE_HEIGHT - 150
-        draw.text((IMAGE_WIDTH // 2 + 200, arrow_y), "→", font=title_font, fill=GOLD_COLOR)
+        draw.text((980, 1250), "→", font=font_arrow, fill=GOLD)
     
     return img
 
@@ -172,7 +138,7 @@ def generate_carousel(data, output_dir):
     background_path = data.get('background_path')
     
     if len(slides_data) != 8:
-        raise ValueError("Le carrousel doit contenir exactement 8 slides")
+        raise ValueError(f"Le carrousel doit contenir exactement 8 slides (reçu {len(slides_data)})")
     
     generated_files = []
     
@@ -198,14 +164,13 @@ if __name__ == "__main__":
             data = json.load(f)
         output_dir = sys.argv[2] if len(sys.argv) > 2 else "./output"
     else:
-        # Mode stdin
-        data = json.load(sys.stdin)
-        output_dir = data.get('output_dir', './output')
+        # Mode stdin (utilisé par Node.js)
+        input_data = sys.stdin.read()
+        data = json.loads(input_data)
+        output_dir = data.get('output_dir', '/tmp/carousel_output')
     
-    try:
-        files = generate_carousel(data, output_dir)
-        # Retourner les chemins en JSON sur stdout
-        print(json.dumps({"success": True, "files": files}))
-    except Exception as e:
-        print(json.dumps({"success": False, "error": str(e)}))
-        sys.exit(1)
+    # Générer le carrousel
+    generated_files = generate_carousel(data, output_dir)
+    
+    # Retourner les chemins des fichiers générés (format attendu par TypeScript)
+    print(json.dumps({"success": True, "files": generated_files}))
