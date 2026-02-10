@@ -24,7 +24,7 @@ except:
 
 # COULEURS
 WHITE = (255, 255, 255)
-GOLD = (212, 175, 55)  # #D4AF37
+ORANGE = (255, 140, 0)  # #FF8C00 - Orange vif
 GRAY = (200, 200, 200)
 FOOTER_GRAY = (160, 160, 160)
 NUMBER_GRAY = (150, 150, 150)
@@ -97,7 +97,7 @@ def create_slide(slide_number, title, subtitle, keywords, branding, background_p
     draw.text((950, 60), f"{slide_number}/8", font=font_num, fill=NUMBER_GRAY)
     
     # Titre centré avec mots-clés en OR (position Y=500 comme dans le script original)
-    next_y = draw_centered_text(draw, title, 500, font_title, WHITE, keywords, GOLD, max_width=900)
+    next_y = draw_centered_text(draw, title, 500, font_title, WHITE, keywords, ORANGE, max_width=900)
     
     # Sous-titre (si présent)
     if subtitle:
@@ -110,7 +110,7 @@ def create_slide(slide_number, title, subtitle, keywords, branding, background_p
     
     # Flèche dorée → en bas à droite (sauf pour slide 8)
     if slide_number < 8:
-        draw.text((980, 1250), "→", font=font_arrow, fill=GOLD)
+        draw.text((980, 1250), "→", font=font_arrow, fill=ORANGE)
     
     return img
 

@@ -106,16 +106,37 @@ export async function generateCarouselWithPython(
     const uploadedUrls: string[] = [];
 
     for (let i = 0; i < result.files.length; i++) {
+      const slideNumber = i + 1;
+      
+      // Pour la slide 8, utiliser l'image CTA personnalisée
+      if (slideNumber === 8) {
+        const ctaImagePath = path.join(process.cwd(), "carousel_final", "slide_8.png");
+        console.log(`[Python Generator] Using custom CTA image for slide 8: ${ctaImagePath}`);
+        
+        const ctaBuffer = await fs.readFile(ctaImagePath);
+        const randomSuffix = Math.random().toString(36).substring(7);
+        const s3Key = `carousels/${Date.now()}/slide_8_${randomSuffix}.png`;
+        const { url: s3Url } = await storagePut(s3Key, ctaBuffer, "image/png");
+        
+        uploadedUrls.push(s3Url);
+        console.log(`[Python Generator] ✅ Slide 8 (CTA custom) uploaded: ${s3Url}`);
+        
+        // Nettoyer le fichier temporaire généré par Python (non utilisé)
+        await fs.unlink(result.files[i]).catch(() => {});
+        continue;
+      }
+      
+      // Pour les slides 1-7, utiliser les fichiers générés par Python
       const filePath = result.files[i];
       const fileBuffer = await fs.readFile(filePath);
 
       const randomSuffix = Math.random().toString(36).substring(7);
-      const s3Key = `carousels/${Date.now()}/slide_${i + 1}_${randomSuffix}.png`;
+      const s3Key = `carousels/${Date.now()}/slide_${slideNumber}_${randomSuffix}.png`;
 
       const { url: s3Url } = await storagePut(s3Key, fileBuffer, "image/png");
 
       uploadedUrls.push(s3Url);
-      console.log(`[Python Generator] ✅ Slide ${i + 1} uploaded: ${s3Url}`);
+      console.log(`[Python Generator] ✅ Slide ${slideNumber} uploaded: ${s3Url}`);
 
       // Nettoyer le fichier temporaire
       await fs.unlink(filePath).catch(() => {});

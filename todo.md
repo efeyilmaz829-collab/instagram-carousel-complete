@@ -100,3 +100,9 @@
 - [x] Utiliser la police Noto Sans au lieu de DejaVu
 - [x] Copier le slide 8 (CTA) depuis les assets fournis
 - [x] Tester et valider avec l'utilisateur
+
+## Ajustements finaux demandés par l'utilisateur
+- [x] Remplacer la slide 8 CTA par la nouvelle image avec photo (CTA.jpeg)
+- [x] Vérifier que l'accentuation orange des mots-clés fonctionne bien
+- [x] Tester la génération complète avec la nouvelle CTA
+- [ ] Créer le checkpoint final
