@@ -1,4 +1,4 @@
-import { createCanvas, CanvasRenderingContext2D } from "canvas";
+import { createCanvas, loadImage, CanvasRenderingContext2D } from "canvas";
 import fs from "fs/promises";
 import path from "path";
 import { nanoid } from "nanoid";
@@ -21,62 +21,38 @@ export interface CarouselGenerationResult {
 }
 
 /**
- * Crée un dégradé bleu foncé (style attendu)
+ * Dessine un texte centré avec des mots-clés en couleur OR
+ * Basé sur le script Python original
  */
-function createDarkBlueGradient(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  const gradient = ctx.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, "#1a2332"); // Bleu foncé en haut
-  gradient.addColorStop(0.5, "#0f1419"); // Noir bleuté au milieu
-  gradient.addColorStop(1, "#000000"); // Noir en bas
-  return gradient;
-}
-
-/**
- * Découpe un texte en mots et identifie les mots-clés à mettre en OR
- */
-function highlightKeywords(text: string, keywords: string[]): Array<{ word: string; isKeyword: boolean }> {
-  const words = text.split(" ");
-  return words.map((word) => {
-    // Nettoyer le mot pour la comparaison (retirer ponctuation)
-    const cleanWord = word.replace(/[.,!?:;]/g, "").toLowerCase();
-    const isKeyword = keywords.some((kw) => cleanWord.includes(kw.toLowerCase()));
-    return { word, isKeyword };
-  });
-}
-
-/**
- * Dessine un texte avec des mots-clés en couleur OR
- */
-function drawTextWithHighlights(
+function drawCenteredText(
   ctx: CanvasRenderingContext2D,
-  words: Array<{ word: string; isKeyword: boolean }>,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number,
+  text: string,
+  yStart: number,
   fontSize: number,
+  color: string,
+  highlights: string[] = [],
+  highlightColor: string = "#D4AF37",
+  maxWidth: number = 900,
   fontWeight: string = "bold"
 ): number {
-  const GOLD_COLOR = "#D4AF37";
-  const WHITE_COLOR = "#FFFFFF";
+  const words = text.split(" ");
+  const lines: string[][] = [];
+  let currentLine: string[] = [];
 
-  let currentLine: Array<{ word: string; isKeyword: boolean }> = [];
-  let lines: Array<Array<{ word: string; isKeyword: boolean }>> = [];
+  ctx.font = `${fontWeight} ${fontSize}px Arial`;
 
   // Découper en lignes
-  for (const wordObj of words) {
-    const testLine = [...currentLine, wordObj];
-    const testText = testLine.map((w) => w.word).join(" ");
-    
-    // Tester avec la vraie police
-    ctx.font = `${fontWeight} ${fontSize}px Arial`;
-    const metrics = ctx.measureText(testText);
+  for (const word of words) {
+    const testLine = [...currentLine, word].join(" ");
+    const metrics = ctx.measureText(testLine);
 
-    if (metrics.width > maxWidth && currentLine.length > 0) {
-      lines.push(currentLine);
-      currentLine = [wordObj];
+    if (metrics.width <= maxWidth) {
+      currentLine.push(word);
     } else {
-      currentLine.push(wordObj);
+      if (currentLine.length > 0) {
+        lines.push(currentLine);
+      }
+      currentLine = [word];
     }
   }
   if (currentLine.length > 0) {
@@ -84,45 +60,41 @@ function drawTextWithHighlights(
   }
 
   // Dessiner chaque ligne
-  let currentY = y - ((lines.length - 1) * lineHeight) / 2;
-  ctx.textAlign = "left"; // Changer en left pour un meilleur contrôle
-
+  let y = yStart;
   for (const line of lines) {
-    // Calculer la largeur totale de la ligne
-    ctx.font = `${fontWeight} ${fontSize}px Arial`;
-    const lineText = line.map((w) => w.word).join(" ");
-    const lineWidth = ctx.measureText(lineText).width;
-    let currentX = x - lineWidth / 2;
+    const lineStr = line.join(" ");
+    const lineWidth = ctx.measureText(lineStr).width;
+    let x = (1080 - lineWidth) / 2;
 
     // Dessiner chaque mot
     for (let i = 0; i < line.length; i++) {
-      const wordObj = line[i];
-      const wordText = wordObj.word;
-      const spaceText = i < line.length - 1 ? " " : "";
+      const word = line[i];
+      const wordWithSpace = i < line.length - 1 ? word + " " : word;
+      
+      // Vérifier si le mot est un mot-clé (gestion des variantes)
+      const cleanWord = word.replace(/[.,!?:"\-]/g, "").toUpperCase();
+      const isHighlight = highlights.some((h) => {
+        const cleanKeyword = h.replace(/[.,!?:"\-]/g, "").toUpperCase();
+        // Vérifier si le mot contient le mot-clé ou vice-versa
+        return cleanWord.includes(cleanKeyword) || cleanKeyword.includes(cleanWord);
+      });
 
-      // Dessiner le mot avec la bonne couleur
-      ctx.fillStyle = wordObj.isKeyword ? GOLD_COLOR : WHITE_COLOR;
-      ctx.fillText(wordText, currentX, currentY);
-      currentX += ctx.measureText(wordText).width;
-
-      // Ajouter l'espace
-      if (spaceText) {
-        ctx.fillStyle = WHITE_COLOR;
-        ctx.fillText(spaceText, currentX, currentY);
-        currentX += ctx.measureText(spaceText).width;
-      }
+      ctx.fillStyle = isHighlight ? highlightColor : color;
+      ctx.textAlign = "left";
+      ctx.fillText(wordWithSpace, x, y);
+      x += ctx.measureText(wordWithSpace).width;
     }
 
-    currentY += lineHeight;
+    y += fontSize * 1.3;
   }
 
-  return currentY;
+  return y;
 }
 
 /**
- * Génère un carrousel Instagram avec le style visuel attendu
+ * Génère un carrousel Instagram avec l'image de fond personnalisée
  * Format: 1080x1350px (4:5 Instagram)
- * Style: Fond dégradé bleu foncé, mots-clés en OR, indicateur de slide
+ * Style: Basé sur le script Python original
  */
 export async function generateCarouselWithCanvas(
   input: CarouselGenerationInput
@@ -148,60 +120,82 @@ export async function generateCarouselWithCanvas(
     // Dimensions Instagram 4:5
     const WIDTH = 1080;
     const HEIGHT = 1350;
-    const WHITE_COLOR = "#FFFFFF";
-    const GOLD_COLOR = "#D4AF37";
+    const WHITE = "#FFFFFF";
+    const GOLD = "#D4AF37";
+    const GRAY = "#969696"; // Gris pour l'indicateur de slide
+
+    // Charger l'image de fond
+    const backgroundPath = path.join(import.meta.dirname, "background.png");
+    let backgroundImage: any = null;
+    
+    try {
+      backgroundImage = await loadImage(backgroundPath);
+    } catch (error) {
+      console.warn("[CarouselGenerator] Background image not found, using solid color");
+    }
 
     for (let i = 0; i < slides.length; i++) {
       const slide = slides[i];
       const canvas = createCanvas(WIDTH, HEIGHT);
       const ctx = canvas.getContext("2d");
 
-      // Fond dégradé bleu foncé
-      ctx.fillStyle = createDarkBlueGradient(ctx, WIDTH, HEIGHT);
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      // Fond : image ou couleur unie
+      if (backgroundImage) {
+        ctx.drawImage(backgroundImage, 0, 0, WIDTH, HEIGHT);
+      } else {
+        ctx.fillStyle = "#0a141e";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      }
 
-      // Indicateur de slide en haut à droite
-      ctx.fillStyle = WHITE_COLOR;
-      ctx.font = "bold 40px Arial";
+      // Indicateur de slide en haut à droite (gris)
+      ctx.font = "normal 35px Arial";
+      ctx.fillStyle = GRAY;
       ctx.textAlign = "right";
-      ctx.fillText(`${i + 1}/8`, WIDTH - 60, 100);
+      ctx.fillText(`${i + 1}/8`, 950, 60);
 
       // Titre avec mots-clés en OR
-      const titleWords = highlightKeywords(slide.title, keywords);
-      drawTextWithHighlights(
+      const fontSize = i < 7 ? 70 : 60;
+      const nextY = drawCenteredText(
         ctx,
-        titleWords,
-        WIDTH / 2,
-        HEIGHT * 0.3,
-        WIDTH - 100,
-        100,
-        80,
+        slide.title,
+        500,
+        fontSize,
+        WHITE,
+        keywords,
+        GOLD,
+        900,
         "bold"
       );
 
-      // Sous-titre avec mots-clés en OR
-      const subtitleWords = highlightKeywords(slide.subtitle, keywords);
-      drawTextWithHighlights(
-        ctx,
-        subtitleWords,
-        WIDTH / 2,
-        HEIGHT * 0.65,
-        WIDTH - 100,
-        65,
-        50,
-        "normal"
-      );
+      // Sous-titre (gris clair)
+      if (slide.subtitle) {
+        drawCenteredText(
+          ctx,
+          slide.subtitle,
+          nextY + 60,
+          40,
+          "#C8C8C8",
+          [],
+          GOLD,
+          850,
+          "normal"
+        );
+      }
 
-      // Branding en bas à gauche
-      ctx.fillStyle = WHITE_COLOR;
-      ctx.font = "bold 40px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText(branding, WIDTH / 2, HEIGHT - 100);
+      // Branding en bas (gris)
+      ctx.font = "normal 28px Arial";
+      ctx.fillStyle = "#A0A0A0";
+      const footerWidth = ctx.measureText(branding).width;
+      ctx.textAlign = "left";
+      ctx.fillText(branding, (WIDTH - footerWidth) / 2, 1260);
 
-      // Icône emoji en bas à droite (📱)
-      ctx.font = "60px Arial";
-      ctx.textAlign = "right";
-      ctx.fillText("📱", WIDTH - 60, HEIGHT - 80);
+      // Flèche → en OR pour les slides 1-7
+      if (i < 7) {
+        ctx.font = "bold 45px Arial";
+        ctx.fillStyle = GOLD;
+        ctx.textAlign = "left";
+        ctx.fillText("→", 980, 1250);
+      }
 
       // Sauvegarder l'image
       const filename = `slide_${i + 1}.png`;

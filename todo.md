@@ -34,3 +34,12 @@
 - [x] Ajouter l'indicateur de slide "1/8" en haut à droite
 - [x] Ajouter une icône/emoji en bas à droite (📱)
 - [x] Corriger le découpage de texte
+
+## Intégration image de fond personnalisée
+- [x] Copier l'image de fond dans le projet
+- [x] Modifier carouselGeneratorCanvas.ts pour utiliser l'image comme fond
+- [x] Analyser le script Python original pour comprendre le rendu exact
+- [x] Analyser l'exemple de carrousel ZIP pour valider le style
+- [x] Tester le rendu final avec l'image de fond
+- [x] Améliorer la détection des mots-clés (gestion variantes)
+- [x] Valider la coloration des mots-clés en OR (#D4AF37)
