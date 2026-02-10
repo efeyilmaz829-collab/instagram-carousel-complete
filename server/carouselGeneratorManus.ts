@@ -4,8 +4,10 @@ import fs from "fs/promises";
 import path from "path";
 
 interface SlideContent {
-  text: string;
-  slideNumber: number;
+  title?: string;
+  subtitle?: string;
+  text?: string;
+  slideNumber?: number;
 }
 
 interface GenerateCarouselParams {
@@ -47,14 +49,20 @@ export async function generateCarouselWithManus(
 
       console.log(`[Manus Image Gen] Generating slide ${slideNumber}/8...`);
 
+      // Construire le texte complet
+      const fullText = slideContent.title && slideContent.subtitle
+        ? `${slideContent.title}\n\n${slideContent.subtitle}`
+        : slideContent.text || "";
+
       // Identifier les mots-clés à surligner dans ce slide
       const wordsToHighlight = keywords.filter((keyword) => {
-        if (!keyword || !slideContent.text) return false;
-        return slideContent.text.toLowerCase().includes(keyword.toLowerCase());
+        if (!keyword || !fullText) return false;
+        return fullText.toLowerCase().includes(keyword.toLowerCase());
       });
 
-      // Créer un prompt simplifié pour l'API
-      const prompt = `Instagram story post, 1080x1350px, dark blue gradient background, large white bold text centered: "${slideContent.text}", top right corner "${slideNumber}/8", bottom right "${branding}", modern minimalist design`;
+      // Créer un prompt détaillé pour l'API Manus
+      const keywordsText = wordsToHighlight.length > 0 ? ` Highlight these words in ORANGE: ${wordsToHighlight.join(", ")}.` : "";
+      const prompt = `Instagram carousel slide ${slideNumber}/8. Dark blue gradient background (from #1a2332 to #0a0f1a). Main title in large BOLD UPPERCASE white text: "${slideContent.title || ""}". Subtitle below in smaller gray text: "${slideContent.subtitle || ""}". Top right corner: "${slideNumber}/8" in white. Bottom right: "${branding}" in white. Bottom center: small orange arrow icon.${keywordsText} Professional, modern, minimalist design. 1080x1350px portrait format.`;
 
       try {
         const result = await generateImage({

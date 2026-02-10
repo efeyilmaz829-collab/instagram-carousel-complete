@@ -78,3 +78,16 @@
 - [x] Ajuster les tailles : titre 90px, sous-titre 50px
 - [x] Repositionner le texte plus haut (y=500 au lieu de 450)
 - [x] Tester et valider avec l'utilisateur
+
+## Restauration de l'API Manus pour le bon rendu
+- [x] Revenir au code utilisant generateImage() de Manus
+- [x] Tester si l'API est de nouveau disponible
+- [x] Générer un carrousel test et vérifier le rendu
+- [ ] Si ça fonctionne, publier le projet
+
+## Intégration du script Python original
+- [x] Copier le script Python dans le projet
+- [x] Adapter le script pour accepter les données du LLM (title, subtitle, keywords)
+- [x] Créer un générateur Node.js qui appelle le script Python
+- [x] Tester la génération complète
+- [ ] Publier le projet

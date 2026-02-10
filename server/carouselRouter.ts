@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { findBusinessNews, generateDetailedCarouselContent } from "./newsSearch";
-import { generateCarouselWithNapi } from "./carouselGeneratorNapi";
+import { generateCarouselWithPython } from "./carouselGeneratorPython";
 import { getDb } from "./db";
 import { carousels } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
@@ -37,8 +37,8 @@ export const carouselRouter = router({
         console.log("[Carousel] Content generated with", carouselContent.slides.length, "slides");
 
         // 3. Générer les images avec @napi-rs/canvas
-        console.log("[Carousel] Generating images with Napi Canvas...");
-        const generationResult = await generateCarouselWithNapi({
+        console.log("[Carousel] Generating images with Python script...");
+        const generationResult = await generateCarouselWithPython({
           slides: carouselContent.slides,
           keywords: carouselContent.keywords,
           branding: "@ahmed.businessbooster",
