@@ -1,5 +1,22 @@
 import { invokeLLM } from "./_core/llm";
 
+/**
+ * Nettoie le JSON des balises markdown (```json ... ```)
+ */
+function cleanJsonResponse(content: string): string {
+  // Retirer les balises markdown ```json et ```
+  let cleaned = content.trim();
+  if (cleaned.startsWith('```json')) {
+    cleaned = cleaned.substring(7); // Retirer ```json
+  } else if (cleaned.startsWith('```')) {
+    cleaned = cleaned.substring(3); // Retirer ```
+  }
+  if (cleaned.endsWith('```')) {
+    cleaned = cleaned.substring(0, cleaned.length - 3); // Retirer ```
+  }
+  return cleaned.trim();
+}
+
 export interface BusinessNews {
   subject: string;
   mainNumber: string; // Le chiffre choc principal (ex: "88 MILLIARDS $")
@@ -46,49 +63,17 @@ Réponds UNIQUEMENT en JSON avec cette structure exacte:
             "Trouve-moi UNE actualité business récente avec un chiffre choc pour créer un carrousel Instagram viral. Réponds uniquement en JSON.",
         },
       ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "business_news",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              subject: {
-                type: "string",
-                description: "Titre court et percutant de l'actualité",
-              },
-              mainNumber: {
-                type: "string",
-                description: "Le chiffre choc principal (ex: 88 MILLIARDS $)",
-              },
-              context: {
-                type: "string",
-                description: "Explication courte du contexte (1-2 phrases)",
-              },
-              category: {
-                type: "string",
-                enum: ["business", "ecommerce", "success_story"],
-                description: "Catégorie de l'actualité",
-              },
-              sourceUrl: {
-                type: "string",
-                description: "URL de la source si disponible",
-              },
-            },
-            required: ["subject", "mainNumber", "context", "category"],
-            additionalProperties: false,
-          },
-        },
-      },
+      // Pas de JSON Schema strict pour éviter les erreurs de parsing
     });
 
-    const content = response.choices[0]?.message?.content;
+    const content = response?.choices?.[0]?.message?.content;
     if (!content) {
+      console.error("[NewsSearch] LLM response:", JSON.stringify(response, null, 2));
       throw new Error("No content in LLM response");
     }
 
-    const news: BusinessNews = JSON.parse(content as string);
+    const cleanedContent = cleanJsonResponse(content as string);
+    const news: BusinessNews = JSON.parse(cleanedContent);
     return news;
   } catch (error) {
     console.error("[NewsSearch] Error finding business news:", error);
@@ -152,48 +137,17 @@ Catégorie: ${news.category}
 Respecte la structure narrative en 8 slides. Réponds uniquement en JSON.`,
         },
       ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "carousel_script",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              slides: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    title: { type: "string" },
-                    subtitle: { type: "string" },
-                  },
-                  required: ["title", "subtitle"],
-                  additionalProperties: false,
-                },
-                minItems: 8,
-                maxItems: 8,
-              },
-              keywords: {
-                type: "array",
-                items: { type: "string" },
-                minItems: 10,
-                maxItems: 15,
-              },
-            },
-            required: ["slides", "keywords"],
-            additionalProperties: false,
-          },
-        },
-      },
+      // Pas de JSON Schema strict pour éviter les erreurs de parsing
     });
 
-    const content = response.choices[0]?.message?.content;
+    const content = response?.choices?.[0]?.message?.content;
     if (!content) {
+      console.error("[NewsSearch] LLM response:", JSON.stringify(response, null, 2));
       throw new Error("No content in LLM response");
     }
 
-    return JSON.parse(content as string);
+    const cleanedContent = cleanJsonResponse(content as string);
+    return JSON.parse(cleanedContent);
   } catch (error) {
     console.error("[NewsSearch] Error generating carousel content:", error);
     throw error;

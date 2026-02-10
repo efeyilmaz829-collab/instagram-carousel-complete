@@ -1,8 +1,12 @@
 import { exec } from "child_process";
 import { promisify } from "util";
 import path from "path";
+import { fileURLToPath } from "url";
 import fs from "fs/promises";
 import { nanoid } from "nanoid";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const execAsync = promisify(exec);
 
@@ -47,7 +51,7 @@ export async function generateCarousel(
 
     // Exécuter le script Python avec les données en stdin
     const result = await new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
-      const child = exec(`python3 ${scriptPath}`, {
+      const child = exec(`/usr/bin/python3.11 ${scriptPath}`, {
         maxBuffer: 10 * 1024 * 1024,
       });
       

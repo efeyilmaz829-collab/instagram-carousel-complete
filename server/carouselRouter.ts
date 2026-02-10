@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { findBusinessNews, generateDetailedCarouselContent } from "./newsSearch";
-import { generateCarousel } from "./carouselGenerator";
+import { generateCarouselWithCanvas } from "./carouselGeneratorCanvas";
 import { storagePut } from "./storage";
 import { getDb } from "./db";
 import { carousels } from "../drizzle/schema";
@@ -41,7 +41,7 @@ export const carouselRouter = router({
 
         // 3. Générer les images avec Python
         console.log("[Carousel] Generating images...");
-        const generationResult = await generateCarousel({
+        const generationResult = await generateCarouselWithCanvas({
           slides: carouselContent.slides,
           keywords: carouselContent.keywords,
           branding: "@ahmed.businessbooster",

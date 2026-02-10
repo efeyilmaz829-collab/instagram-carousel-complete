@@ -20,3 +20,17 @@
 - [ ] Tester l'endpoint webhook
 - [ ] Tester la génération complète d'un carrousel
 - [ ] Tester l'upload S3
+
+## Bugs à corriger
+- [x] Corriger l'erreur "Cannot read properties of undefined (reading '0')" dans carouselRouter
+- [x] Remplacer Python par Canvas pour la génération d'images
+- [x] Tester le webhook en local (succès !)
+- [ ] Tester le webhook avec Make.com
+- [ ] Publier le projet pour URL permanente
+
+## Ajustements visuels
+- [x] Changer le fond uni OR vers un dégradé bleu foncé
+- [x] Ajouter les mots-clés en couleur OR dans le texte (Shein, concurrence)
+- [x] Ajouter l'indicateur de slide "1/8" en haut à droite
+- [x] Ajouter une icône/emoji en bas à droite (📱)
+- [x] Corriger le découpage de texte

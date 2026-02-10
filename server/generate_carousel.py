@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Script de génération de carrousels Instagram
 Adapté pour l'environnement serveur Manus
