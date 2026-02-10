@@ -106,3 +106,8 @@
 - [x] Vérifier que l'accentuation orange des mots-clés fonctionne bien
 - [x] Tester la génération complète avec la nouvelle CTA
 - [ ] Créer le checkpoint final
+
+## Compatibilité Make.com
+- [x] Créer l'endpoint /api/webhook/generate qui accepte GET et POST
+- [x] Tester avec Make.com
+- [ ] Documenter la nouvelle URL dans l'interface

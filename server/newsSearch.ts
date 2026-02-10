@@ -154,7 +154,14 @@ Respecte la structure narrative en 8 slides. Réponds uniquement en JSON.`,
     }
 
     const cleanedContent = cleanJsonResponse(content as string);
-    return JSON.parse(cleanedContent);
+    const parsed = JSON.parse(cleanedContent);
+    
+    // Ajouter les informations de l'actualité au résultat
+    return {
+      ...parsed,
+      subject: news.subject,
+      mainNumber: news.mainNumber,
+    };
   } catch (error) {
     console.error("[NewsSearch] Error generating carousel content:", error);
     throw error;
