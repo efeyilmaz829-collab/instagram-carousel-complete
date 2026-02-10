@@ -1,13 +1,10 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { findBusinessNews, generateDetailedCarouselContent } from "./newsSearch";
-import { generateCarouselWithCanvas } from "./carouselGeneratorCanvas";
-import { storagePut } from "./storage";
+import { generateCarouselWithNapi } from "./carouselGeneratorNapi";
 import { getDb } from "./db";
 import { carousels } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
-import fs from "fs/promises";
-import path from "path";
 
 /**
  * Router pour la génération de carrousels Instagram
@@ -39,9 +36,9 @@ export const carouselRouter = router({
         const carouselContent = await generateDetailedCarouselContent(news);
         console.log("[Carousel] Content generated with", carouselContent.slides.length, "slides");
 
-        // 3. Générer les images avec Python
-        console.log("[Carousel] Generating images...");
-        const generationResult = await generateCarouselWithCanvas({
+        // 3. Générer les images avec @napi-rs/canvas
+        console.log("[Carousel] Generating images with Napi Canvas...");
+        const generationResult = await generateCarouselWithNapi({
           slides: carouselContent.slides,
           keywords: carouselContent.keywords,
           branding: "@ahmed.businessbooster",
@@ -53,44 +50,10 @@ export const carouselRouter = router({
 
         console.log("[Carousel] Images generated:", generationResult.files.length);
 
-        // 4. Uploader les images sur S3
-        console.log("[Carousel] Uploading images to S3...");
-        const uploadedUrls: string[] = [];
+        // Les URLs sont déjà sur S3, pas besoin de ré-uploader
+        const uploadedUrls = generationResult.files;
 
-        for (let i = 0; i < generationResult.files.length; i++) {
-          const filePath = generationResult.files[i];
-          const fileBuffer = await fs.readFile(filePath);
-          
-          // Générer un nom de fichier unique
-          const timestamp = Date.now();
-          const fileName = `carousel_${timestamp}_slide_${i + 1}.png`;
-          
-          // Upload vers S3
-          const { url } = await storagePut(fileName, fileBuffer, "image/png");
-          uploadedUrls.push(url);
-          
-          console.log(`[Carousel] Uploaded slide ${i + 1}/8 to S3`);
-        }
-
-        // 5. Nettoyer les fichiers temporaires
-        console.log("[Carousel] Cleaning up temporary files...");
-        for (const filePath of generationResult.files) {
-          try {
-            await fs.unlink(filePath);
-          } catch (error) {
-            console.warn("[Carousel] Failed to delete temp file:", filePath);
-          }
-        }
-
-        // Supprimer le répertoire temporaire
-        const tempDir = path.dirname(generationResult.files[0]);
-        try {
-          await fs.rmdir(tempDir);
-        } catch (error) {
-          console.warn("[Carousel] Failed to delete temp directory:", tempDir);
-        }
-
-        // 6. Sauvegarder dans la base de données
+        // 4. Sauvegarder dans la base de données
         console.log("[Carousel] Saving to database...");
         const db = await getDb();
         if (db) {

@@ -60,3 +60,21 @@
 - [x] Ajouter formulaire de feedback pour chaque carrousel (note + commentaires)
 - [x] Développer dashboard d'analytics pour suivre la progression qualitative
 - [x] Tester le cycle complet : génération → feedback → amélioration → nouvelle génération
+
+## Migration vers @napi-rs/canvas (production-ready)
+- [x] Installer @napi-rs/canvas (compatible production)
+- [x] Recréer le générateur avec @napi-rs/canvas
+- [x] Tester la génération complète d'un carrousel
+- [x] Vérifier que le rendu est identique à l'original
+- [ ] Publier le projet sans erreurs de build
+
+## Correction du rendu des slides (titre + sous-titre)
+- [x] Séparer l'affichage du titre (MAJUSCULES, gros, blanc) et du sous-titre (minuscules, plus petit, gris)
+- [x] Reproduire exactement la hiérarchie visuelle de l'ancien système
+- [x] Tester et comparer avec les slides originales
+
+## Correction finale du rendu avec police serif
+- [x] Charger une police serif élégante (Playfair Display ou similaire)
+- [x] Ajuster les tailles : titre 90px, sous-titre 50px
+- [x] Repositionner le texte plus haut (y=500 au lieu de 450)
+- [x] Tester et valider avec l'utilisateur
