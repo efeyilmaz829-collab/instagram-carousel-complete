@@ -49,3 +49,14 @@
 - [x] Intégrer l'image CTA.jpeg comme slide 8 fixe (sans génération)
 - [x] Améliorer le prompt LLM pour sélectionner les mots-clés les plus percutants
 - [x] Tester le nouveau rendu avec les corrections
+
+## Système de Learning Loop (amélioration continue)
+- [x] Créer table `feedback` en base de données (carouselId, rating, comment, suggestions)
+- [x] Créer table `prompt_history` pour tracker l'évolution du prompt LLM
+- [x] Développer endpoint tRPC pour soumettre des feedbacks
+- [x] Créer système d'analyse des feedbacks pour identifier les patterns d'amélioration
+- [x] Implémenter logique d'ajustement automatique du prompt LLM basé sur les feedbacks
+- [x] Créer interface web pour visualiser l'historique des carrousels
+- [x] Ajouter formulaire de feedback pour chaque carrousel (note + commentaires)
+- [x] Développer dashboard d'analytics pour suivre la progression qualitative
+- [x] Tester le cycle complet : génération → feedback → amélioration → nouvelle génération
