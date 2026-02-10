@@ -121,7 +121,7 @@ export async function generateCarouselWithCanvas(
     const WIDTH = 1080;
     const HEIGHT = 1350;
     const WHITE = "#FFFFFF";
-    const GOLD = "#D4AF37";
+    const ORANGE = "#FF8C00"; // Orange comme dans le CTA (couleur d'accentuation)
     const GRAY = "#969696"; // Gris pour l'indicateur de slide
 
     // Charger l'image de fond
@@ -162,7 +162,7 @@ export async function generateCarouselWithCanvas(
         fontSize,
         WHITE,
         keywords,
-        GOLD,
+        ORANGE,
         900,
         "bold"
       );
@@ -176,7 +176,7 @@ export async function generateCarouselWithCanvas(
           40,
           "#C8C8C8",
           [],
-          GOLD,
+          ORANGE,
           850,
           "normal"
         );
@@ -189,10 +189,22 @@ export async function generateCarouselWithCanvas(
       ctx.textAlign = "left";
       ctx.fillText(branding, (WIDTH - footerWidth) / 2, 1260);
 
-      // Flèche → en OR pour les slides 1-7
-      if (i < 7) {
+      // Slide 8 : Utiliser l'image CTA fixe
+      if (i === 7) {
+        // Charger l'image CTA
+        const ctaPath = path.join(import.meta.dirname, "cta_slide.jpeg");
+        try {
+          const ctaImage = await loadImage(ctaPath);
+          // Redessiner le canvas avec l'image CTA (1080x1350)
+          ctx.drawImage(ctaImage, 0, 0, WIDTH, HEIGHT);
+        } catch (error) {
+          console.warn("[CarouselGenerator] CTA image not found, using generated slide");
+          // Si l'image CTA n'est pas trouvée, continuer avec la génération normale
+        }
+      } else {
+        // Flèche → en ORANGE pour les slides 1-7
         ctx.font = "bold 45px Arial";
-        ctx.fillStyle = GOLD;
+        ctx.fillStyle = ORANGE;
         ctx.textAlign = "left";
         ctx.fillText("→", 980, 1250);
       }

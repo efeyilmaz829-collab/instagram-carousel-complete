@@ -43,3 +43,9 @@
 - [x] Tester le rendu final avec l'image de fond
 - [x] Améliorer la détection des mots-clés (gestion variantes)
 - [x] Valider la coloration des mots-clés en OR (#D4AF37)
+
+## Corrections demandées par l'utilisateur
+- [x] Changer la couleur d'accentuation de OR (#D4AF37) vers ORANGE (#FF8C00)
+- [x] Intégrer l'image CTA.jpeg comme slide 8 fixe (sans génération)
+- [x] Améliorer le prompt LLM pour sélectionner les mots-clés les plus percutants
+- [x] Tester le nouveau rendu avec les corrections

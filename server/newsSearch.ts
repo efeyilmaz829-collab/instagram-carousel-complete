@@ -118,8 +118,15 @@ Réponds UNIQUEMENT en JSON avec cette structure:
     {"title": "TITRE EN MAJUSCULES", "subtitle": "Sous-titre explicatif."},
     ... (8 slides au total)
   ],
-  "keywords": ["MOT1", "MOT2", ...] (10-15 mots-clés à mettre en OR)
-}`;
+  "keywords": ["MOT1", "MOT2", ...]
+}
+
+IMPORTANT pour les mots-clés:
+- Sélectionne 10-15 mots-clés IMPACTANTS qui seront surlignés en ORANGE
+- Choisis les mots les plus CHOCS et DRAMATIQUES (chiffres, noms de marques, mots émotionnels)
+- Exemples: "MILLIARDS", "TESLA", "LICENCIEMENTS", "CHOC", "MASSIFS", "PERDUS", "VRAIMENT"
+- Évite les mots communs ("le", "de", "pour", "et", etc.)
+- Privilégie les NOMS PROPRES, CHIFFRES, et MOTS ÉMOTIONNELS`;
 
   try {
     const response = await invokeLLM({
